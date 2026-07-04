@@ -5,12 +5,10 @@ geotagged photos. For each image it reads the GPS coordinates from EXIF,
 reverse-geocodes them to a place name and address, fetches an OpenStreetMap
 thumbnail, and composites a banner:
 
-```
-┌───────┐  Place, State, Country                     ← bold place title
-│  map  │  Street, Village,
-│  📍   │  Full address    ← full address
-└───────┘  Lat: xx.xxxxxx°  Long: yy.yyyyyy°                ← coordinates
-```
+Compare the given two images in the repository. 
+
+IMG20260625174728.jpg Vs 
+IMG20260625174728-geotagged.jpg
 
 **Location only** — no time or date is written to the banner.
 
