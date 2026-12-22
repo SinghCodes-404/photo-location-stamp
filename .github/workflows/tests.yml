@@ -1,0 +1,25 @@
+name: Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Fonts for the tests with Chinese and Hindi place names
+      - run: sudo apt-get update -q && sudo apt-get install -yq fonts-liberation fonts-noto-core fonts-noto-cjk
+      - run: pip install -r requirements.txt pytest
+      - run: python -m pytest
+      - run: node --test tests/stamp.test.js
