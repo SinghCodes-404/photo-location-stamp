@@ -3,6 +3,7 @@ import os
 import shutil
 import subprocess
 import sys
+import unicodedata
 from functools import lru_cache
 
 from PIL import ImageFont
@@ -111,6 +112,9 @@ def runs(text, font):
     """
     pieces = []
     for c in text:
+        if pieces and unicodedata.category(c) in ("Mn", "Mc", "Me", "Cf"):
+            pieces[-1][0] += c          # vowel signs and accents stay with their letter
+            continue
         ok = _has(font, c)
         if pieces and (pieces[-1][1] == ok or c.isspace()):
             pieces[-1][0] += c

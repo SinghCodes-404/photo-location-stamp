@@ -165,6 +165,11 @@ def test_mixed_scripts_keep_the_main_font_where_possible():
     assert pieces[-1] == ("Road, Beijing", main)
 
 
+def test_vowel_signs_are_not_split_from_their_letters():
+    name = "\u092e\u093e\u0932\u0947"                # Hindi, every second mark is a vowel sign
+    assert [t for t, _ in fonts.runs(name + ", 20159", fonts.load(20))][0].startswith(name)
+
+
 def test_clock_fix_moves_every_photo_by_the_same_amount(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     (tmp_path / "Trip").mkdir()
@@ -181,3 +186,19 @@ def test_clock_fix_moves_every_photo_by_the_same_amount(tmp_path, monkeypatch):
     assert geotag.read_gps(Image.open(out / "a.jpg")) == geotag.read_gps(Image.open(a))
     assert Image.open(out / "a.jpg").tobytes() == Image.open(a).tobytes()
     assert open(a, "rb").read() == before
+
+
+def test_only_the_chosen_parts_are_fetched(tmp_path, server):
+    img = Image.open(photo(tmp_path / "a.jpg"))
+    geotag.stamp(img, show_map=False, show_place=False, show_address=False)
+    assert not server.calls                          # coordinates stay on this computer
+    geotag.stamp(img, show_map=False)
+    assert len(server.calls) == 1 and "reverse" in server.calls[0][0]
+
+
+def test_everything_off_leaves_the_picture_unlabelled(tmp_path, server):
+    img = Image.open(photo(tmp_path / "a.jpg"))
+    out = geotag.stamp(img, show_map=False, show_place=False, show_address=False,
+                       show_coords=False, show_time=False)
+    assert out.tobytes() == img.convert("RGB").tobytes()
+    assert not out.getexif()

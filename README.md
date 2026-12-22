@@ -19,7 +19,23 @@ python3 -m venv .venv
 
 On Windows, use `py -m venv .venv` and `.venv\Scripts\pip install -r requirements.txt`.
 
-## Use
+## Use it in your browser
+
+```
+.venv/bin/python app.py
+```
+
+![The page, with a list of photos, the labelled photo and the label settings](docs/page.jpg)
+
+Your browser opens a page with an example photo. Add your own photos, choose
+what each label shows, and download one photo or all of them. Each photo keeps
+its own settings, or you can use the same ones for every photo.
+
+The page runs on your computer and only your computer can open it. The photos
+you add are kept in a temporary folder that is deleted when you stop the
+program with Ctrl+C.
+
+## Use it from the terminal
 
 Try it on the example photo:
 
@@ -41,7 +57,7 @@ the copies do not carry the original's hidden metadata.
 | Option | What it does |
 |---|---|
 | `--out FOLDER` | Save somewhere else |
-| `--no-time` | Leave out the date and time |
+| `--no-map`, `--no-place`, `--no-address`, `--no-coords`, `--no-time` | Leave out that part of the label |
 | `--tz=+05:30` | Time zone to show if the photo does not store one |
 | `--lang fr` | Language for place names |
 | `--zoom 15` | Show a wider area on the map (default 17) |
@@ -52,7 +68,8 @@ the copies do not carry the original's hidden metadata.
   a chat app, which removes the location. Use the original file.
 - **JPEG only.** Convert iPhone HEIC photos to JPEG first.
 - **Privacy.** To get the map and address, the photo's coordinates are sent to
-  OpenStreetMap. The photo itself never leaves your computer.
+  OpenStreetMap. The photo itself never leaves your computer. With the map,
+  place name and address all switched off, nothing is sent.
 - **Offline.** You still get a banner, with the coordinates and time only.
 - **Large collections.** The free OpenStreetMap servers are for light use. The
   tool looks up one address per second and remembers the answers. Please read

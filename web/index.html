@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Photo Location Stamp</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23c2410c' d='M8 0a6 6 0 0 0-6 6c0 4 6 10 6 10s6-6 6-10a6 6 0 0 0-6-6Zm0 8.3A2.3 2.3 0 1 1 8 3.7a2.3 2.3 0 0 1 0 4.6Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<svg class="land" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <path d="M-20 640C180 560 300 760 520 730S820 560 1010 640s260 220 460 160V920H-20Z" fill="#a9d3de"/>
+  <g fill="none" stroke="#fff" stroke-width="13"><path d="M-20 -6C240 40 420 -10 700 22S1120 0 1460 24"/><path d="M1052-20C1032 200 1062 420 1042 560s120 220 150 380"/><path d="M262-20C232 200 300 420 262 640S300 800 280 920"/></g>
+  <path d="M-20 430C300 380 560 520 860 450s380-170 620-110" fill="none" stroke="#f3b56b" stroke-width="17"/>
+</svg>
+
+<main>
+  <section class="list" aria-label="Your photos">
+    <h2 id="count">Your photos</h2>
+    <ul id="photos"></ul>
+    <button class="drop" id="add" type="button">Add or drop photos</button>
+    <input id="files" type="file" accept=".jpg,.jpeg,image/jpeg" multiple hidden>
+  </section>
+
+  <figure class="print">
+    <div class="frame"><img id="photo" alt=""><p id="busy" role="status">Working</p></div>
+    <figcaption><span id="name"></span><button id="compare" type="button" aria-pressed="false">Show original</button></figcaption>
+  </figure>
+
+  <section class="side" aria-label="Label settings">
+    <h1>Where was this taken?</h1>
+    <form id="settings">
+      <label><b>Map</b><span id="d-map">Pin on the exact spot</span><input type="checkbox" name="map"></label>
+      <label><b>Place name</b><span id="d-place"></span><input type="checkbox" name="place"></label>
+      <label><b>Full address</b><span id="d-address"></span><input type="checkbox" name="address"></label>
+      <label><b>Coordinates</b><span id="d-coords"></span><input type="checkbox" name="coords"></label>
+      <label><b>Date and time</b><span id="d-time"></span><input type="checkbox" name="time"></label>
+      <div class="picks">
+        <label>Map shows<select name="zoom"><option value="17">Streets</option><option value="14">Town</option><option value="11">City</option><option value="7">Region</option></select></label>
+        <label>Language<select name="lang"><option value="en">English</option><option value="hi">हिन्दी</option><option value="pa">ਪੰਜਾਬੀ</option><option value="fr">Français</option><option value="es">Español</option><option value="de">Deutsch</option><option value="zh">中文</option><option value="ja">日本語</option></select></label>
+      </div>
+      <button id="same" type="button">Use these settings for every photo</button>
+    </form>
+    <p id="message" role="alert" hidden></p>
+    <button class="main" id="download" type="button">Download this photo</button>
+    <button class="second" id="all" type="button">Download all</button>
+    <p class="credit">Photos stay on this computer. Coordinates are sent to OpenStreetMap to find the map and address. Maps © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>.</p>
+  </section>
+</main>
+<div id="cover" hidden>Drop to add these photos</div>
+</body>
+</html>

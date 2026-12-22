@@ -144,12 +144,14 @@ def draw_map(lat, lon, size, zoom=ZOOM):
     return mp
 
 
-def stamp(img, *, show_time=True, tz=None, lang="en", zoom=ZOOM, warn=print):
+def stamp(img, *, show_map=True, show_place=True, show_address=True, show_coords=True,
+          show_time=True, tz=None, lang="en", zoom=ZOOM, warn=print):
     """Return a labelled copy of a Pillow image.
 
     Raises NoLocation if the photo has no GPS position. If the address or map
     cannot be fetched the photo is still labelled with what is known, and
-    `warn` is called with a message.
+    `warn` is called with a message. The coordinates are sent to the map or
+    address server only when that part of the label is switched on.
     """
     gps = read_gps(img)
     if not gps:
@@ -164,40 +166,44 @@ def stamp(img, *, show_time=True, tz=None, lang="en", zoom=ZOOM, warn=print):
     margin = max(6, int(unit * MARGIN_F))
     side = max(96, int(unit * MAP_F))
 
-    try:
-        title, address = osm.reverse_geocode(lat, lon, lang)
-    except (OSError, ValueError) as e:
-        warn(f"address lookup failed ({e}), using coordinates only")
-        title, address = "", ""
-    try:
-        mp = draw_map(lat, lon, side, zoom)
-    except (OSError, ValueError) as e:
-        warn(f"map unavailable ({e}), leaving it out")
-        mp = None
+    title = address = ""
+    if show_place or show_address:
+        try:
+            title, address = osm.reverse_geocode(lat, lon, lang)
+        except (OSError, ValueError) as e:
+            warn(f"address lookup failed ({e}), leaving it out")
+    mp = None
+    if show_map:
+        try:
+            mp = draw_map(lat, lon, side, zoom)
+        except (OSError, ValueError) as e:
+            warn(f"map unavailable ({e}), leaving it out")
 
     text_x = margin + (side + margin if mp else 0)
     width = W - text_x - margin
     title_px, body_px = max(14, int(unit * TITLE_F)), max(11, int(unit * BODY_F))
     gap = max(3, int(unit * GAP_F))
 
-    coords = f"Lat: {lat:.6f}°  Long: {lon:.6f}°"
-    blocks = [(title or coords, True)]
-    if address:
-        blocks.append((address, False))
-    if title:
-        blocks.append((coords, False))
+    texts = []
+    if show_place and title:
+        texts.append(title)
+    if show_address and address:
+        texts.append(address)
+    if show_coords:
+        texts.append(f"Lat: {lat:.6f}°  Long: {lon:.6f}°")
     if taken:
         when, offset = taken
         offset = offset or tz
-        blocks.append((f"{when:%A, %d/%m/%Y %I:%M %p}" + (f" GMT {offset}" if offset else ""),
-                       False))
+        texts.append(f"{when:%A, %d/%m/%Y %I:%M %p}" + (f" GMT {offset}" if offset else ""))
+    if not texts and not mp:
+        return out
 
     lines = []
-    for text, bold in blocks:
-        font = fonts.load(title_px if bold else body_px, bold)
+    for i, text in enumerate(texts):        # the first line is the heading
+        font = fonts.load(body_px if i else title_px, bold=not i)
         lines += [(line, font) for line in _wrap(text, font, width)]
 
-    text_h = sum(_line_height(f) + gap for _, f in lines) - gap
+    text_h = max(0, sum(_line_height(f) + gap for _, f in lines) - gap)
     banner = min(H, max(side if mp else 0, text_h) + 2 * margin)
     top = H - banner
 
@@ -259,6 +265,10 @@ def main(argv=None):
     ap.add_argument("paths", nargs="*", metavar="PHOTO_OR_FOLDER",
                     help="photos or folders (default: photos in this folder)")
     ap.add_argument("-o", "--out", default=OUT_DIR, help=f"output folder (default: {OUT_DIR})")
+    ap.add_argument("--no-map", action="store_true", help="leave out the map")
+    ap.add_argument("--no-place", action="store_true", help="leave out the place name")
+    ap.add_argument("--no-address", action="store_true", help="leave out the full address")
+    ap.add_argument("--no-coords", action="store_true", help="leave out the coordinates")
     ap.add_argument("--no-time", action="store_true", help="leave out the date and time")
     ap.add_argument("--tz", type=_offset, metavar="OFFSET",
                     help="time zone to show when the photo does not store one, "
@@ -275,8 +285,10 @@ def main(argv=None):
             if os.path.abspath(src) == os.path.abspath(dst):
                 raise ValueError("the output folder is the photo's own folder")
             with Image.open(src) as img:
-                result = stamp(img, show_time=not args.no_time, tz=args.tz, lang=args.lang,
-                               zoom=args.zoom, warn=lambda m: print(f"  note  {src}: {m}"))
+                result = stamp(img, show_map=not args.no_map, show_place=not args.no_place,
+                               show_address=not args.no_address,
+                               show_coords=not args.no_coords, show_time=not args.no_time,
+                               tz=args.tz, lang=args.lang, zoom=args.zoom, warn=lambda m: print(f"  note  {src}: {m}"))
             os.makedirs(os.path.dirname(dst) or ".", exist_ok=True)
             result.save(dst, quality=92)
         except NoLocation:
