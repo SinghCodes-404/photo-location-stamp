@@ -62,14 +62,17 @@ the copies do not carry the original's hidden metadata.
   `PHOTO_STAMP_GEOCODER_URL`, `PHOTO_STAMP_TILE_URL` and
   `PHOTO_STAMP_ATTRIBUTION`.
 
-## Setting times from folder names
+## If the camera clock was wrong
 
-`set_datetime.py` is a separate script that replaces the saved time in each
-photo with one worked out from its folder, such as `2026-06-24/Morning_0900/`.
-Only the start time comes from the folder. The gaps between photos are made up
-(3 to 7 minutes), so the results are estimates, not a record of when each photo
-was taken. It changes files in place, so work on copies and preview first with
-`--dry-run`.
+Find one photo where you know the real time, then run:
+
+```
+.venv/bin/python fix_clock.py Holiday --camera "2026-06-24 09:12" --real "2026-06-24 10:40"
+```
+
+Every photo is moved by the same amount, so the gaps between them stay as
+recorded. Corrected copies are saved in `clock-fixed/`, ready to label. Add
+`--dry-run` to see the new times first.
 
 ## Tests
 

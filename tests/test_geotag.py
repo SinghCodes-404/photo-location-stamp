@@ -9,6 +9,7 @@ import pytest
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import fix_clock
 import fonts
 import geotag
 import osm
@@ -162,3 +163,21 @@ def test_mixed_scripts_keep_the_main_font_where_possible():
     pieces = fonts.runs("\u9752\u9f99 Road, Beijing", main)
     assert "".join(t for t, _ in pieces) == "\u9752\u9f99 Road, Beijing"
     assert pieces[-1] == ("Road, Beijing", main)
+
+
+def test_clock_fix_moves_every_photo_by_the_same_amount(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "Trip").mkdir()
+    a = photo(tmp_path / "Trip" / "a.jpg", taken="2026:06:24 09:12:00")
+    photo(tmp_path / "Trip" / "b.jpg", taken="2026:06:24 23:50:07")
+    before = open(a, "rb").read()
+    args = ["Trip", "--camera", "2026-06-24 09:12", "--real", "2026-06-24 10:40"]
+    assert fix_clock.main(args + ["--dry-run"]) == 0
+    assert not (tmp_path / "clock-fixed").exists()
+    assert fix_clock.main(args) == 0
+    out = tmp_path / "clock-fixed" / "Trip"
+    times = [str(geotag.read_time(Image.open(out / n))[0]) for n in ("a.jpg", "b.jpg")]
+    assert times == ["2026-06-24 10:40:00", "2026-06-25 01:18:07"]
+    assert geotag.read_gps(Image.open(out / "a.jpg")) == geotag.read_gps(Image.open(a))
+    assert Image.open(out / "a.jpg").tobytes() == Image.open(a).tobytes()
+    assert open(a, "rb").read() == before
