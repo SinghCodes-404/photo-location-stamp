@@ -8,7 +8,21 @@ name, the address, the coordinates and the time.
 |---|---|
 | ![Photo of a tower above a lake](docs/before.jpg) | ![The same photo with a location banner](docs/after.jpg) |
 
-## Install
+## Use it in your browser
+
+Open <https://singhcodes-404.github.io/photo-location-stamp/> on a phone or a
+computer. There is nothing to install.
+
+![The page, with a list of photos, the labelled photo and the label settings](docs/page.jpg)
+
+Add your photos, choose what each label shows, and save one photo or all of
+them. Each photo keeps its own settings, or you can use the same ones for every
+photo. If a photo has no location, search for the place or use where you are now.
+
+The page does its work inside your browser, so the photos stay on your device.
+To run it from your own copy of this folder, use `python3 app.py`.
+
+## Install the terminal version
 
 You need Python 3.8 or newer. Download this folder, open a terminal in it, then:
 
@@ -18,22 +32,6 @@ python3 -m venv .venv
 ```
 
 On Windows, use `py -m venv .venv` and `.venv\Scripts\pip install -r requirements.txt`.
-
-## Use it in your browser
-
-```
-.venv/bin/python app.py
-```
-
-![The page, with a list of photos, the labelled photo and the label settings](docs/page.jpg)
-
-Your browser opens a page with an example photo. Add your own photos, choose
-what each label shows, and download one photo or all of them. Each photo keeps
-its own settings, or you can use the same ones for every photo.
-
-The page runs on your computer and only your computer can open it. The photos
-you add are kept in a temporary folder that is deleted when you stop the
-program with Ctrl+C.
 
 ## Use it from the terminal
 
@@ -65,8 +63,11 @@ the copies do not carry the original's hidden metadata.
 ## Good to know
 
 - **"No GPS position saved in this photo"** usually means the photo came through
-  a chat app, which removes the location. Use the original file.
-- **JPEG only.** Convert iPhone HEIC photos to JPEG first.
+  a chat app, which removes the location. Use the original file. Some phones
+  also remove it when a photo is picked in a browser. The page then lets you set
+  the place yourself.
+- **iPhone HEIC photos** open on the page only if your browser supports them. The
+  terminal version needs JPEG.
 - **Privacy.** To get the map and address, the photo's coordinates are sent to
   OpenStreetMap. The photo itself never leaves your computer. With the map,
   place name and address all switched off, nothing is sent.
@@ -96,6 +97,7 @@ recorded. Corrected copies are saved in `clock-fixed/`, ready to label. Add
 ```
 .venv/bin/pip install pytest
 .venv/bin/python -m pytest
+node --test tests/stamp.test.js
 ```
 
 ## Credits
