@@ -23,10 +23,13 @@
     <input id="files" type="file" accept=".jpg,.jpeg,image/jpeg" multiple hidden>
   </section>
 
+  <div class="middle">
   <figure class="print">
     <div class="frame"><img id="photo" alt=""><p id="busy" role="status">Working</p></div>
     <figcaption><span id="name"></span><button id="compare" type="button" aria-pressed="false">Show original</button></figcaption>
   </figure>
+  <p class="credit">Photos stay on this computer. Coordinates are sent to OpenStreetMap to find the map and address. Maps © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>.</p>
+  </div>
 
   <section class="side" aria-label="Label settings">
     <h1>Where was this taken?</h1>
@@ -45,7 +48,6 @@
     <p id="message" role="alert" hidden></p>
     <button class="main" id="download" type="button">Download this photo</button>
     <button class="second" id="all" type="button">Download all</button>
-    <p class="credit">Photos stay on this computer. Coordinates are sent to OpenStreetMap to find the map and address. Maps © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>.</p>
   </section>
 </main>
 <div id="cover" hidden>Drop to add these photos</div>
